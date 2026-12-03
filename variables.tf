@@ -98,6 +98,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_accounts : (
+        can(regex("^([a-zA-Z0-9]{1}[a-zA-Z0-9_.-]{1,})$", v.name))
+      )
+    ])
+    error_message = "The Cognitive Services Account Name can only start with an alphanumeric character, and must only contain alphanumeric characters, periods, dashes or underscores."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -118,6 +126,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
   validation {
     condition = alltrue([
@@ -162,6 +178,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_accounts : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
         v.metrics_advisor_aad_client_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.metrics_advisor_aad_client_id)))
       )
     ])
@@ -194,6 +218,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_accounts : (
+        v.network_acls == null || (contains(["Allow", "Deny"], v.network_acls.default_action))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        v.network_acls == null || (v.network_acls.bypass == null || (contains(["AzureServices", "None"], v.network_acls.bypass)))
+      )
+    ])
+    error_message = "must be one of: AzureServices, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        v.network_injection == null || (contains(["agent"], v.network_injection.scenario))
+      )
+    ])
+    error_message = "must be one of: agent"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
         v.custom_question_answering_search_service_key == null || (length(v.custom_question_answering_search_service_key) > 0)
       )
     ])
@@ -215,6 +263,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 22 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
