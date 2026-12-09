@@ -10,8 +10,8 @@ Required:
 Optional:
     - custom_question_answering_search_service_id
     - custom_question_answering_search_service_key
-    - custom_question_answering_search_service_key_key_vault_id (alternative to custom_question_answering_search_service_key - read from Key Vault instead)
-    - custom_question_answering_search_service_key_key_vault_secret_name (alternative to custom_question_answering_search_service_key - read from Key Vault instead)
+    - custom_question_answering_search_service_key_key_vault_id (with custom_question_answering_search_service_key_key_vault_secret_name, reads custom_question_answering_search_service_key from Key Vault instead)
+    - custom_question_answering_search_service_key_key_vault_secret_name (with custom_question_answering_search_service_key_key_vault_id, reads custom_question_answering_search_service_key from Key Vault instead)
     - custom_subdomain_name
     - dynamic_throttling_enabled
     - fqdns
@@ -44,6 +44,11 @@ Optional:
     - storage (block):
         - identity_client_id (optional)
         - storage_account_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -94,6 +99,12 @@ EOT
       identity_client_id = optional(string)
       storage_account_id = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
