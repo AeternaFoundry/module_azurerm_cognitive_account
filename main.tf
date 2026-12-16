@@ -11,20 +11,20 @@ resource "azurerm_cognitive_account" "cognitive_accounts" {
   name                                         = each.value.name
   resource_group_name                          = each.value.resource_group_name
   sku_name                                     = each.value.sku_name
-  public_network_access_enabled                = each.value.public_network_access_enabled
-  project_management_enabled                   = each.value.project_management_enabled
-  outbound_network_access_restricted           = each.value.outbound_network_access_restricted
-  metrics_advisor_website_name                 = each.value.metrics_advisor_website_name
-  metrics_advisor_super_user_name              = each.value.metrics_advisor_super_user_name
-  metrics_advisor_aad_tenant_id                = each.value.metrics_advisor_aad_tenant_id
+  custom_question_answering_search_service_id  = each.value.custom_question_answering_search_service_id
+  custom_question_answering_search_service_key = each.value.custom_question_answering_search_service_key != null ? each.value.custom_question_answering_search_service_key : try(data.azurerm_key_vault_secret.custom_question_answering_search_service_key[each.key].value, null)
+  custom_subdomain_name                        = each.value.custom_subdomain_name
+  dynamic_throttling_enabled                   = each.value.dynamic_throttling_enabled
   fqdns                                        = each.value.fqdns
   local_auth_enabled                           = each.value.local_auth_enabled
-  qna_runtime_endpoint                         = each.value.qna_runtime_endpoint
-  dynamic_throttling_enabled                   = each.value.dynamic_throttling_enabled
-  custom_subdomain_name                        = each.value.custom_subdomain_name
-  custom_question_answering_search_service_key = each.value.custom_question_answering_search_service_key != null ? each.value.custom_question_answering_search_service_key : try(data.azurerm_key_vault_secret.custom_question_answering_search_service_key[each.key].value, null)
-  custom_question_answering_search_service_id  = each.value.custom_question_answering_search_service_id
   metrics_advisor_aad_client_id                = each.value.metrics_advisor_aad_client_id
+  metrics_advisor_aad_tenant_id                = each.value.metrics_advisor_aad_tenant_id
+  metrics_advisor_super_user_name              = each.value.metrics_advisor_super_user_name
+  metrics_advisor_website_name                 = each.value.metrics_advisor_website_name
+  outbound_network_access_restricted           = each.value.outbound_network_access_restricted
+  project_management_enabled                   = each.value.project_management_enabled
+  public_network_access_enabled                = each.value.public_network_access_enabled
+  qna_runtime_endpoint                         = each.value.qna_runtime_endpoint
   tags                                         = each.value.tags
 
   dynamic "customer_managed_key" {

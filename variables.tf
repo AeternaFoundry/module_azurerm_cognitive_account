@@ -57,22 +57,22 @@ EOT
     name                                                               = string
     resource_group_name                                                = string
     sku_name                                                           = string
-    public_network_access_enabled                                      = optional(bool)
-    project_management_enabled                                         = optional(bool)
-    outbound_network_access_restricted                                 = optional(bool)
-    metrics_advisor_website_name                                       = optional(string)
-    metrics_advisor_super_user_name                                    = optional(string)
-    metrics_advisor_aad_tenant_id                                      = optional(string)
-    fqdns                                                              = optional(list(string))
-    local_auth_enabled                                                 = optional(bool)
-    qna_runtime_endpoint                                               = optional(string)
-    dynamic_throttling_enabled                                         = optional(bool)
-    custom_subdomain_name                                              = optional(string)
+    custom_question_answering_search_service_id                        = optional(string)
     custom_question_answering_search_service_key                       = optional(string)
     custom_question_answering_search_service_key_key_vault_id          = optional(string)
     custom_question_answering_search_service_key_key_vault_secret_name = optional(string)
-    custom_question_answering_search_service_id                        = optional(string)
+    custom_subdomain_name                                              = optional(string)
+    dynamic_throttling_enabled                                         = optional(bool)
+    fqdns                                                              = optional(list(string))
+    local_auth_enabled                                                 = optional(bool)
     metrics_advisor_aad_client_id                                      = optional(string)
+    metrics_advisor_aad_tenant_id                                      = optional(string)
+    metrics_advisor_super_user_name                                    = optional(string)
+    metrics_advisor_website_name                                       = optional(string)
+    outbound_network_access_restricted                                 = optional(bool)
+    project_management_enabled                                         = optional(bool)
+    public_network_access_enabled                                      = optional(bool)
+    qna_runtime_endpoint                                               = optional(string)
     tags                                                               = optional(map(string))
     customer_managed_key = optional(object({
       identity_client_id = optional(string)
@@ -109,10 +109,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_accounts : (
+        (v.custom_question_answering_search_service_key_key_vault_id == null) == (v.custom_question_answering_search_service_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both custom_question_answering_search_service_key_key_vault_id and custom_question_answering_search_service_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
         can(regex("^([a-zA-Z0-9]{1}[a-zA-Z0-9_.-]{1,})$", v.name))
       )
     ])
     error_message = "The Cognitive Services Account Name can only start with an alphanumeric character, and must only contain alphanumeric characters, periods, dashes or underscores."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -152,7 +168,7 @@ EOT
         contains(["AIServices", "Academic", "AnomalyDetector", "Bing.Autosuggest", "Bing.Autosuggest.v7", "Bing.CustomSearch", "Bing.Search", "Bing.Search.v7", "Bing.Speech", "Bing.SpellCheck", "Bing.SpellCheck.v7", "CognitiveServices", "ComputerVision", "ContentModerator", "ConversationalLanguageUnderstanding", "ContentSafety", "CustomSpeech", "CustomVision.Prediction", "CustomVision.Training", "Emotion", "Face", "FormRecognizer", "ImmersiveReader", "LUIS", "LUIS.Authoring", "MetricsAdvisor", "OpenAI", "Personalizer", "QnAMaker", "Recommendations", "SpeakerRecognition", "Speech", "SpeechServices", "SpeechTranslation", "TextAnalytics", "TextTranslation", "WebLM"], v.kind)
       )
     ])
-    error_message = "must be one of: AIServices, Academic, AnomalyDetector, Bing.Autosuggest, Bing.Autosuggest.v7, Bing.CustomSearch, Bing.Search, Bing.Search.v7, Bing.Speech, Bing.SpellCheck, Bing.SpellCheck.v7, CognitiveServices, ComputerVision, ContentModerator, ConversationalLanguageUnderstanding, ContentSafety, CustomSpeech, CustomVision.Prediction, CustomVision.Training, Emotion, Face, FormRecognizer, ImmersiveReader, LUIS, LUIS.Authoring, MetricsAdvisor, OpenAI, Personalizer, QnAMaker, Recommendations, SpeakerRecognition, Speech, SpeechServices, SpeechTranslation, TextAnalytics, TextTranslation, WebLM"
+    error_message = "must be one of: \"AIServices\", \"Academic\", \"AnomalyDetector\", \"Bing.Autosuggest\", \"Bing.Autosuggest.v7\", \"Bing.CustomSearch\", \"Bing.Search\", \"Bing.Search.v7\", \"Bing.Speech\", \"Bing.SpellCheck\", \"Bing.SpellCheck.v7\", \"CognitiveServices\", \"ComputerVision\", \"ContentModerator\", \"ConversationalLanguageUnderstanding\", \"ContentSafety\", \"CustomSpeech\", \"CustomVision.Prediction\", \"CustomVision.Training\", \"Emotion\", \"Face\", \"FormRecognizer\", \"ImmersiveReader\", \"LUIS\", \"LUIS.Authoring\", \"MetricsAdvisor\", \"OpenAI\", \"Personalizer\", \"QnAMaker\", \"Recommendations\", \"SpeakerRecognition\", \"Speech\", \"SpeechServices\", \"SpeechTranslation\", \"TextAnalytics\", \"TextTranslation\", \"WebLM\""
   }
   validation {
     condition = alltrue([
@@ -160,7 +176,7 @@ EOT
         contains(["C2", "C3", "C4", "D3", "DC0", "E0", "F0", "F1", "P0", "P1", "P2", "S", "S0", "S1", "S2", "S3", "S4", "S5", "S6"], v.sku_name)
       )
     ])
-    error_message = "must be one of: C2, C3, C4, D3, DC0, E0, F0, F1, P0, P1, P2, S, S0, S1, S2, S3, S4, S5, S6"
+    error_message = "must be one of: \"C2\", \"C3\", \"C4\", \"D3\", \"DC0\", \"E0\", \"F0\", \"F1\", \"P0\", \"P1\", \"P2\", \"S\", \"S0\", \"S1\", \"S2\", \"S3\", \"S4\", \"S5\", \"S6\""
   }
   validation {
     condition = alltrue([
@@ -192,7 +208,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -232,7 +256,7 @@ EOT
         v.network_acls == null || (contains(["Allow", "Deny"], v.network_acls.default_action))
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -240,7 +264,7 @@ EOT
         v.network_acls == null || (v.network_acls.bypass == null || (contains(["AzureServices", "None"], v.network_acls.bypass)))
       )
     ])
-    error_message = "must be one of: AzureServices, None"
+    error_message = "must be one of: \"AzureServices\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -248,7 +272,23 @@ EOT
         v.network_injection == null || (contains(["agent"], v.network_injection.scenario))
       )
     ])
-    error_message = "must be one of: agent"
+    error_message = "must be one of: \"agent\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        v.network_injection == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network_injection.subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        v.custom_question_answering_search_service_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.custom_question_answering_search_service_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -257,6 +297,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_accounts : (
+        v.storage == null || alltrue([for item in v.storage : (can(regex("^(/[^/]+/[^/]+)+$", item.storage_account_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -274,6 +322,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
